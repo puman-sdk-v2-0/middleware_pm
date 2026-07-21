@@ -96,17 +96,20 @@ static CVI_S32 cmos_get_wdr_size(VI_PIPE ViPipe, ISP_SNS_ISP_INFO_S *pstIspCfg);
 static CVI_S32 cmos_get_ae_default(VI_PIPE ViPipe, AE_SENSOR_DEFAULT_S *pstAeSnsDft)
 {
 	ISP_SNS_STATE_S *pstSnsState = CVI_NULL;
+	CVI_U32 fps = 30;
 
 	CMOS_CHECK_POINTER(pstAeSnsDft);
 	IMX307_SENSOR_GET_CTX(ViPipe, pstSnsState);
 	CMOS_CHECK_POINTER(pstSnsState);
+	if (pstSnsState->u8ImgMode == IMX307_MODE_1080P60)
+		fps = 60;
 #if 0
 	memset(&pstAeSnsDft->stAERouteAttr, 0, sizeof(ISP_AE_ROUTE_S));
 #endif
 	pstAeSnsDft->u32FullLinesStd = pstSnsState->u32FLStd;
 	pstAeSnsDft->u32FlickerFreq = 50 * 256;
 	pstAeSnsDft->u32FullLinesMax = IMX307_FULL_LINES_MAX;
-	pstAeSnsDft->u32HmaxTimes = (1000000) / (pstSnsState->u32FLStd * 30);
+	pstAeSnsDft->u32HmaxTimes = (1000000) / (pstSnsState->u32FLStd * fps);
 
 	pstAeSnsDft->stIntTimeAccu.enAccuType = AE_ACCURACY_LINEAR;
 	pstAeSnsDft->stIntTimeAccu.f32Accuracy = 1;
@@ -125,7 +128,7 @@ static CVI_S32 cmos_get_ae_default(VI_PIPE ViPipe, AE_SENSOR_DEFAULT_S *pstAeSns
 	pstAeSnsDft->u32MaxISPDgainTarget = 2 << pstAeSnsDft->u32ISPDgainShift;
 
 	if (g_au32LinesPer500ms[ViPipe] == 0)
-		pstAeSnsDft->u32LinesPer500ms = pstSnsState->u32FLStd * 30 / 2;
+		pstAeSnsDft->u32LinesPer500ms = pstSnsState->u32FLStd * fps / 2;
 	else
 		pstAeSnsDft->u32LinesPer500ms = g_au32LinesPer500ms[ViPipe];
 	pstAeSnsDft->u32SnsStableFrame = 8;
@@ -140,8 +143,14 @@ static CVI_S32 cmos_get_ae_default(VI_PIPE ViPipe, AE_SENSOR_DEFAULT_S *pstAeSns
 	switch (pstSnsState->enWDRMode) {
 	default:
 	case WDR_MODE_NONE:   /*linear mode*/
-		pstAeSnsDft->f32Fps = g_astImx307_mode[IMX307_MODE_1080P30].f32MaxFps;
-		pstAeSnsDft->f32MinFps = g_astImx307_mode[IMX307_MODE_1080P30].f32MinFps;
+		if (pstSnsState->u8ImgMode == IMX307_MODE_1080P60) {
+			pstAeSnsDft->f32Fps = g_astImx307_mode[IMX307_MODE_1080P60].f32MaxFps;
+			pstAeSnsDft->f32MinFps = g_astImx307_mode[IMX307_MODE_1080P60].f32MinFps;
+		}
+		else {
+			pstAeSnsDft->f32Fps = g_astImx307_mode[IMX307_MODE_1080P30].f32MaxFps;
+			pstAeSnsDft->f32MinFps = g_astImx307_mode[IMX307_MODE_1080P30].f32MinFps;
+		}
 		pstAeSnsDft->au8HistThresh[0] = 0xd;
 		pstAeSnsDft->au8HistThresh[1] = 0x28;
 		pstAeSnsDft->au8HistThresh[2] = 0x60;
@@ -249,6 +258,7 @@ static CVI_S32 cmos_fps_set(VI_PIPE ViPipe, CVI_FLOAT f32Fps, AE_SENSOR_DEFAULT_
 		break;
 
 	case IMX307_MODE_1080P30:
+	case IMX307_MODE_1080P60:
 		if ((f32Fps <= f32MaxFps) && (f32Fps >= f32MinFps)) {
 			u32VMAX = u32Vts * f32MaxFps / DIV_0_TO_1_FLOAT(f32Fps);
 		} else {
@@ -702,7 +712,10 @@ static CVI_S32 cmos_set_wdr_mode(VI_PIPE ViPipe, CVI_U8 u8Mode)
 			pstSnsState->u8ImgMode = IMX307_MODE_1080P30;
 		pstSnsState->enWDRMode = WDR_MODE_NONE;
 		pstSnsState->u32FLStd = g_astImx307_mode[pstSnsState->u8ImgMode].u32VtsDef;
-		g_astImx307_State[ViPipe].u8Hcg = 0x2;
+		if (pstSnsState->u8ImgMode == IMX307_MODE_1080P60)
+			g_astImx307_State[ViPipe].u8Hcg = 0x1;
+		else
+			g_astImx307_State[ViPipe].u8Hcg = 0x2;
 		syslog(LOG_INFO, "WDR_MODE_NONE\n");
 		break;
 
@@ -925,7 +938,19 @@ static CVI_S32 cmos_set_image_mode(VI_PIPE ViPipe, ISP_CMOS_SENSOR_IMAGE_MODE_S 
 			       pstSnsState->enWDRMode);
 			return CVI_FAILURE;
 		}
-	} else {
+	} else if (pstSensorImageMode->f32Fps <= 60) {
+		if (pstSnsState->enWDRMode == WDR_MODE_NONE) {
+			if (IMX307_RES_IS_1080P(pstSensorImageMode->u16Width, pstSensorImageMode->u16Height)) {
+				u8SensorImageMode = IMX307_MODE_1080P60;
+			} else {
+				CVI_TRACE_SNS(CVI_DBG_ERR, "Not support! Width:%d, Height:%d, Fps:%f, WDRMode:%d\n",
+				       pstSensorImageMode->u16Width,
+				       pstSensorImageMode->u16Height,
+				       pstSensorImageMode->f32Fps,
+				       pstSnsState->enWDRMode);
+				return CVI_FAILURE;
+			}
+		}
 	}
 
 	if ((pstSnsState->bInit == CVI_TRUE) && (u8SensorImageMode == pstSnsState->u8ImgMode)) {
@@ -958,7 +983,7 @@ static CVI_VOID sensor_global_init(VI_PIPE ViPipe)
 
 	pstSnsState->bInit = CVI_FALSE;
 	pstSnsState->bSyncInit = CVI_FALSE;
-	pstSnsState->u8ImgMode = IMX307_MODE_1080P30;
+	pstSnsState->u8ImgMode = IMX307_MODE_1080P60;
 	pstSnsState->enWDRMode = WDR_MODE_NONE;
 	pstSnsState->u32FLStd  = IMX307_VMAX_1080P30_LINEAR;
 	pstSnsState->au32FL[0] = IMX307_VMAX_1080P30_LINEAR;

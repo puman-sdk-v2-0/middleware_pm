@@ -6095,6 +6095,14 @@
             {
                 "ID": 26,
                 "type":["unsigned", "char"], "name":"u8TargetStrength", "dims":["3"], "children": []
+            },
+            {
+                "ID": 27,
+                "type":["unsigned", "char"], "name":"u8TargetStrengthR", "dims":["3"], "children": []
+            },
+            {
+                "ID": 28,
+                "type":["unsigned", "char"], "name":"u8TargetStrengthB", "dims":["3"], "children": []
             }
         ]
     },
@@ -6445,6 +6453,10 @@
                                 "type":["signed", "char"], "name":"s8VFltHpCoeff", "dims":["3"], "children": []
                             }
                         ]
+                    },
+                    {
+                        "ID": 4,
+                        "type":["unsigned", "char"], "name":"au8Weight", "dims":["15", "17"], "children": []
                     }
                 ]
             }
@@ -6486,6 +6498,116 @@
             {
                 "ID": 1,
                 "type":["unsigned", "int"], "name":"guard_magic", "dims":[], "children": []
+            }
+        ]
+    },
+    {
+        "ID": 75,
+        "type":["ISP_FOCUS_ATTR_S"], "name":"FocusAttr", "dims":[], "children": [
+            {
+                "ID": 0,
+                "type":["unsigned", "char"], "name":"bEnable", "dims":[], "children": []
+            },
+            {
+                "ID": 1,
+                "type":["unsigned", "char"], "name":"u8DebugMode", "dims":[], "children": []
+            },
+            {
+                "ID": 2,
+                "type":["ISP_OP_TYPE_E"], "name":"enOpType", "dims":[], "children": []
+            },
+            {
+                "ID": 3,
+                "type":["unsigned", "char"], "name":"u8RunInterval", "dims":[], "children": []
+            },
+            {
+                "ID": 4,
+                "type":["unsigned", "char"], "name":"bRealTimeFocus", "dims":[], "children": []
+            },
+            {
+                "ID": 5,
+                "type":["unsigned", "char"], "name":"bChasingFocus", "dims":[], "children": []
+            },
+            {
+                "ID": 6,
+                "type":["unsigned", "char"], "name":"bReFocus", "dims":[], "children": []
+            },
+            {
+                "ID": 7,
+                "type":["unsigned", "char"], "name":"bMixHlc", "dims":[], "children": []
+            },
+            {
+                "ID": 8,
+                "type":["unsigned", "char"], "name":"u8RtFocusStableFrm", "dims":[], "children": []
+            },
+            {
+                "ID": 9,
+                "type":["unsigned", "short"], "name":"u16RtMaxDiffFvRatio", "dims":[], "children": []
+            },
+            {
+                "ID": 10,
+                "type":["unsigned", "short"], "name":"u16MaxDiffFvRatio", "dims":[], "children": []
+            },
+            {
+                "ID": 11,
+                "type":["unsigned", "short"], "name":"u16MaxDiffLumaRatio", "dims":[], "children": []
+            },
+            {
+                "ID": 12,
+                "type":["unsigned", "short"], "name":"u16DetectDiffRatio", "dims":[], "children": []
+            },
+            {
+                "ID": 13,
+                "type":["unsigned", "short"], "name":"u16SearchDiffRatio", "dims":[], "children": []
+            },
+            {
+                "ID": 14,
+                "type":["unsigned", "short"], "name":"u16LocalDiffRatio", "dims":[], "children": []
+            },
+            {
+                "ID": 15,
+                "type":["unsigned", "char"], "name":"u8InitStep", "dims":[], "children": []
+            },
+            {
+                "ID": 16,
+                "type":["unsigned", "char"], "name":"u8FindStep", "dims":[], "children": []
+            },
+            {
+                "ID": 17,
+                "type":["unsigned", "char"], "name":"u8LocateStep", "dims":[], "children": []
+            },
+            {
+                "ID": 18,
+                "type":["AF_DIRECTION"], "name":"enInitDir", "dims":[], "children": []
+            },
+            {
+                "ID": 19,
+                "type":["unsigned", "short"], "name":"u16MaxRotateCnt", "dims":[], "children": []
+            },
+            {
+                "ID": 20,
+                "type":["AF_CHASINGFOCUS_MODE"], "name":"enChasingFocusMode", "dims":[], "children": []
+            },
+            {
+                "ID": 21,
+                "type":["ISP_FOCUS_MANUAL_ATTR_S"], "name":"stManual", "dims":[], "children": [
+                    {
+                        "ID": 0,
+                        "type":["AF_MANUAL_TYPE"], "name":"enManualOpType", "dims":[], "children": []
+                    },
+                    {
+                        "ID": 1,
+                        "type":["AF_DIRECTION"], "name":"enManualDir", "dims":[], "children": []
+                    },
+                    {
+                        "ID": 2,
+                        "type":["unsigned", "short"], "name":"u16ManualStep", "dims":[], "children": []
+                    },
+                    {
+                        "ID": 3,
+                        "type":["unsigned", "short"], "name":"u16ManualPos", "dims":[], "children": []
+                    }
+                ]
             }
         ]
     }

@@ -978,9 +978,12 @@ static void ar2020_linear_3840p30_init(VI_PIPE ViPipe)
 	ar2020_write_register(ViPipe, 0x0100, 0x0100);
 
 	ar2020_write_register(ViPipe, 0x44D6, 0xB206);
-	ar2020_write_register(ViPipe, 0x3062, 0x000C);
-	ar2020_write_register(ViPipe, 0x0202, 0x0F1D);
-
+	//ar2020_write_register(ViPipe, 0x3062, 0x000C);
+	//ar2020_write_register(ViPipe, 0x0202, 0x0F1D);
+    ar2020_write_register(ViPipe, 0x301A, 0x0108);
+	ar2020_write_register(ViPipe, 0x30C0, 0xFd73);
+	ar2020_write_register(ViPipe, 0x3140, 0x0001);
+	ar2020_write_register(ViPipe, 0x30C4, 0x0233);
 	printf("ViPipe:%d,===AR2020 3840P 60fps 10bit LINE Init OK!===\n", ViPipe);
 }
 

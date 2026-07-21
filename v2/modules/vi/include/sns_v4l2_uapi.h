@@ -13,7 +13,7 @@ typedef struct sns_i2c_info {
 }sns_i2c_info_t;
 struct reg_info {
 	__u16 address;
-	__u8 val;
+	__u16 val;
 };
 typedef struct sns_sync_info {
 	__u32 num_of_regs;
@@ -126,6 +126,7 @@ typedef enum _V4L2_SNS_TYPE_E {
 	V4L2_SONY_IMX307_MIPI_2M_30FPS_12BIT,
 	V4L2_SONY_IMX307_SLAVE_MIPI_2M_30FPS_12BIT,
 	V4L2_SONY_IMX307_2L_MIPI_2M_30FPS_12BIT,
+	V4L2_SONY_IMX307_4L_MIPI_2M_60FPS_12BIT,
 	V4L2_SONY_IMX307_SUBLVDS_2M_30FPS_12BIT,
 	V4L2_SONY_IMX307_MIPI_2M_60FPS_12BIT,
 	V4L2_SONY_IMX307_SUBLVDS_2M_60FPS_12BIT,

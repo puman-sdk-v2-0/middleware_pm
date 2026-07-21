@@ -107,5 +107,7 @@ tool/framedump/vi_chn_dump
 tool/framedump/vpss_chn_dump
 .vscode/settings.json
 
-modules/isp
-
+#modules/isp
+modules/isp/common/toolJsonGenerator/pqtool_definition.json
+modules/isp/cv186x/isp-daemon2/json_struct/pqtool_definition.json
+modules/isp/cv186x/isp-daemon2/json_struct/cvi_pqtool_json.h

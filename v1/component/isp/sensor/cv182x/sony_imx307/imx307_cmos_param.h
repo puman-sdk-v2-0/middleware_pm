@@ -148,6 +148,52 @@ static const IMX307_MODE_S g_astImx307_mode[IMX307_MODE_NUM] = {
 		.u16MarginVtop = 8,
 		.u16MarginVbot = 9,
 	},
+	[IMX307_MODE_1080P60] = {
+		.name = "1080p60",
+		.astImg[0] = {
+			.stSnsSize = {
+				.u32Width = 1948,
+				.u32Height = 1097,
+			},
+			.stWndRect = {
+				.s32X = 12,
+				.s32Y = 8,
+				.u32Width = 1920,
+				.u32Height = 1080,
+			},
+			.stMaxSize = {
+				.u32Width = 1948,
+				.u32Height = 1097,
+			},
+		},
+		.f32MaxFps = 60,
+		.f32MinFps = 0.13, /* 1125 * 30 / 0x3FFFF */
+		.u32HtsDef = 0x1130,
+		.u32VtsDef = 1125,
+		.stExp[0] = {
+			.u16Min = 1,
+			.u16Max = 1123,
+			.u16Def = 400,
+			.u16Step = 1,
+		},
+		.stAgain[0] = {
+			.u16Min = 1024,
+			.u16Max = 62416,
+			.u16Def = 1024,
+			.u16Step = 1,
+		},
+		.stDgain[0] = {
+			.u16Min = 1024,
+			.u16Max = 38485,
+			.u16Def = 1024,
+			.u16Step = 1,
+		},
+		.u16RHS1 = 11,
+		.u16BRL = 1109,
+		.u16OpbSize = 10,
+		.u16MarginVtop = 8,
+		.u16MarginVbot = 9,
+	},
 };
 
 static ISP_CMOS_NOISE_CALIBRATION_S g_stIspNoiseCalibratio = {.CalibrationCoef = {

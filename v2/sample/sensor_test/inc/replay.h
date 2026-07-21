@@ -34,6 +34,7 @@ extern "C" {
 #include "cvi_comm_sns.h"
 #include "cvi_ae.h"
 #include "cvi_awb.h"
+#include "cvi_af_comm.h"
 #include "cvi_isp.h"
 #include "cvi_sns_ctrl.h"
 #include "sample_comm.h"
