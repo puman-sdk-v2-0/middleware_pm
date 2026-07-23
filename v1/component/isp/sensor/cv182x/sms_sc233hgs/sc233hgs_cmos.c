@@ -98,6 +98,8 @@ static CVI_S32 cmos_get_wdr_size(VI_PIPE ViPipe, ISP_SNS_ISP_INFO_S *pstIspCfg);
 #define SC233HGS_TABLE_END			0xFFFF
 
 #define SC233HGS_RES_IS_1080P(w, h)      ((w) <= 1920 && (h) <= 1080)
+#define SC233HGS_FPS_IS_60(fps)       ((fps) <=  60)
+#define SC233HGS_FPS_IS_120(fps)      ((fps) <= 120)
 
 static CVI_S32 cmos_get_ae_default(VI_PIPE ViPipe, AE_SENSOR_DEFAULT_S *pstAeSnsDft)
 {
@@ -115,7 +117,8 @@ static CVI_S32 cmos_get_ae_default(VI_PIPE ViPipe, AE_SENSOR_DEFAULT_S *pstAeSns
 	pstAeSnsDft->u32FullLinesStd = pstSnsState->u32FLStd;
 	pstAeSnsDft->u32FlickerFreq = 50 * 256;
 	pstAeSnsDft->u32FullLinesMax = SC233HGS_FULL_LINES_MAX;
-	pstAeSnsDft->u32HmaxTimes = (1000000) / (pstSnsState->u32FLStd * 60);
+	pstAeSnsDft->u32HmaxTimes = (1000000) / (pstSnsState->u32FLStd *
+		g_astSC233HGS_mode[pstSnsState->u8ImgMode].f32MaxFps);
 
 	pstAeSnsDft->stIntTimeAccu.enAccuType = AE_ACCURACY_LINEAR;
 	pstAeSnsDft->stIntTimeAccu.f32Accuracy = 1;
@@ -132,7 +135,8 @@ static CVI_S32 cmos_get_ae_default(VI_PIPE ViPipe, AE_SENSOR_DEFAULT_S *pstAeSns
 	pstAeSnsDft->u32MaxISPDgainTarget = 2 << pstAeSnsDft->u32ISPDgainShift;
 
 	if (g_au32LinesPer500ms[ViPipe] == 0)
-		pstAeSnsDft->u32LinesPer500ms = pstSnsState->u32FLStd * 60 / 2;
+		pstAeSnsDft->u32LinesPer500ms = pstSnsState->u32FLStd *
+			g_astSC233HGS_mode[pstSnsState->u8ImgMode].f32MaxFps / 2;
 	else
 		pstAeSnsDft->u32LinesPer500ms = g_au32LinesPer500ms[ViPipe];
 	pstAeSnsDft->u32SnsStableFrame = 0;
@@ -147,8 +151,8 @@ static CVI_S32 cmos_get_ae_default(VI_PIPE ViPipe, AE_SENSOR_DEFAULT_S *pstAeSns
 	switch (pstSnsState->enWDRMode) {
 	default:
 	case WDR_MODE_NONE:   /*linear mode*/
-		pstAeSnsDft->f32Fps = g_astSC233HGS_mode[SC233HGS_MODE_1080P60].f32MaxFps;
-		pstAeSnsDft->f32MinFps = g_astSC233HGS_mode[SC233HGS_MODE_1080P60].f32MinFps;
+		pstAeSnsDft->f32Fps = g_astSC233HGS_mode[pstSnsState->u8ImgMode].f32MaxFps;
+		pstAeSnsDft->f32MinFps = g_astSC233HGS_mode[pstSnsState->u8ImgMode].f32MinFps;
 		pstAeSnsDft->au8HistThresh[0] = 0xd;
 		pstAeSnsDft->au8HistThresh[1] = 0x28;
 		pstAeSnsDft->au8HistThresh[2] = 0x60;
@@ -261,6 +265,9 @@ static CVI_S32 cmos_fps_set(VI_PIPE ViPipe, CVI_FLOAT f32Fps, AE_SENSOR_DEFAULT_
 		break;
 #endif
 	case SC233HGS_MODE_1080P60:
+	case SC233HGS_MODE_1080P30_4L_MASTER:
+	case SC233HGS_MODE_1080P60_4L_MASTER:
+	case SC233HGS_MODE_1080P60_4L_SLAVE:
 		if ((f32Fps <= f32MaxFps) && (f32Fps >= f32MinFps)) {
 			u32VMAX = u32Vts * f32MaxFps / DIV_0_TO_1_FLOAT(f32Fps);
 		} else {
@@ -1015,38 +1022,43 @@ static CVI_S32 cmos_set_image_mode(VI_PIPE ViPipe, ISP_CMOS_SENSOR_IMAGE_MODE_S 
 	u8SensorImageMode = pstSnsState->u8ImgMode;
 	pstSnsState->bSyncInit = CVI_FALSE;
 
-	if (pstSensorImageMode->f32Fps <= 60) {
-		if (pstSnsState->enWDRMode == WDR_MODE_NONE) {
-			if (SC233HGS_RES_IS_1080P(pstSensorImageMode->u16Width, pstSensorImageMode->u16Height)) {
-				u8SensorImageMode = SC233HGS_MODE_1080P60;
-			} else {
-				CVI_TRACE_SNS(CVI_DBG_ERR, "Not support! Width:%d, Height:%d, Fps:%f, WDRMode:%d\n",
-				       pstSensorImageMode->u16Width,
-				       pstSensorImageMode->u16Height,
-				       pstSensorImageMode->f32Fps,
-				       pstSnsState->enWDRMode);
-				return CVI_FAILURE;
-			}
-		} else if (pstSnsState->enWDRMode == WDR_MODE_2To1_LINE) {
-			if (SC233HGS_RES_IS_1080P(pstSensorImageMode->u16Width, pstSensorImageMode->u16Height)) {
-				u8SensorImageMode = SC233HGS_MODE_1080P60_WDR;
-			} else {
-				CVI_TRACE_SNS(CVI_DBG_ERR, "Not support! Width:%d, Height:%d, Fps:%f, WDRMode:%d\n",
-				       pstSensorImageMode->u16Width,
-				       pstSensorImageMode->u16Height,
-				       pstSensorImageMode->f32Fps,
-				       pstSnsState->enWDRMode);
-				return CVI_FAILURE;
-			}
+	if (pstSensorImageMode->f32Fps <= 30) {
+		if (SC233HGS_RES_IS_1080P(pstSensorImageMode->u16Width, pstSensorImageMode->u16Height)) {
+			u8SensorImageMode = SC233HGS_MODE_1080P30_4L_MASTER;
 		} else {
 			CVI_TRACE_SNS(CVI_DBG_ERR, "Not support! Width:%d, Height:%d, Fps:%f, WDRMode:%d\n",
-			       pstSensorImageMode->u16Width,
-			       pstSensorImageMode->u16Height,
-			       pstSensorImageMode->f32Fps,
-			       pstSnsState->enWDRMode);
+					pstSensorImageMode->u16Width,
+					pstSensorImageMode->u16Height,
+					pstSensorImageMode->f32Fps,
+					pstSnsState->enWDRMode);
 			return CVI_FAILURE;
 		}
-	} else {
+	} else if (pstSensorImageMode->f32Fps <= 60) {
+		if (pstSnsState->enWDRMode == WDR_MODE_NONE) {
+			if (SC233HGS_RES_IS_1080P(pstSensorImageMode->u16Width, pstSensorImageMode->u16Height) &&
+					SC233HGS_FPS_IS_60(pstSensorImageMode->f32Fps)) {
+				if (pstSensorImageMode->u8LaneNum == 2) {
+					u8SensorImageMode = SC233HGS_MODE_1080P60;
+				} else if(pstSensorImageMode->u8LaneNum == 4) {
+					if (pstSensorImageMode->u8EnableMaster == 1)
+						u8SensorImageMode = SC233HGS_MODE_1080P60_4L_MASTER;
+					else if (pstSensorImageMode->u8EnableMaster == 0)
+						u8SensorImageMode = SC233HGS_MODE_1080P60_4L_SLAVE;
+					else {
+						CVI_TRACE_SNS(CVI_DBG_ERR, "Not suppor this mode!\n");
+						return CVI_FAILURE;
+					}
+				}
+			}
+		} else {
+			if (SC233HGS_RES_IS_1080P(pstSensorImageMode->u16Width, pstSensorImageMode->u16Height) &&
+					SC233HGS_FPS_IS_60(pstSensorImageMode->f32Fps)) {
+						u8SensorImageMode = SC233HGS_MODE_1080P60_WDR;
+			} else {
+				CVI_TRACE_SNS(CVI_DBG_ERR, "Not suppor this mode!\n");
+							return CVI_FAILURE;
+			}
+		}
 	}
 
 	if ((pstSnsState->bInit == CVI_TRUE) && (u8SensorImageMode == pstSnsState->u8ImgMode)) {
