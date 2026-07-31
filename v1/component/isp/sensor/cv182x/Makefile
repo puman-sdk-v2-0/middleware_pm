@@ -65,6 +65,9 @@ nextchip_n6:
 nuc_nc021:
 	$(call MAKE_SENSOR, ${@})
 
+gpixel_gmax2424:
+	$(call MAKE_SENSOR, ${@})
+
 onsemi_ar2020:
 	$(call MAKE_SENSOR, ${@})
 
