@@ -68,6 +68,7 @@ sensor-$(CONFIG_SENSOR_NEXTCHIP_N6)          += nextchip_n6
 sensor-$(CONFIG_SENSOR_NUC_NC021)            += nuc_nc021
 sensor-$(CONFIG_SENSOR_ONSEMI_AR2020)        += onsemi_ar2020
 sensor-$(CONFIG_SENSOR_GPIXEL_GMAX2424)        += gpixel_gmax2424
+sensor-$(CONFIG_SENSOR_SMS_SC535HGS)           += sms_sc535hgs
 sensor-$(CONFIG_SENSOR_OV_OS04A10)           += ov_os04a10
 sensor-$(CONFIG_SENSOR_OV_OS04C10)           += ov_os04c10
 sensor-$(CONFIG_SENSOR_OV_OS04E10)           += ov_os04e10

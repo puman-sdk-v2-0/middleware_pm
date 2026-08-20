@@ -162,6 +162,9 @@ extern ISP_SNS_OBJ_S stSnsAR2020_Obj;			// AR2020 sensor object
 // Gpixel Series
 extern ISP_SNS_OBJ_S stSnsGMAX2424_Obj;		// GMAX2424 sensor object
 
+// SmartSens SC535HGS
+extern ISP_SNS_OBJ_S stSnsSC535HGS_Obj;		// SC535HGS sensor object
+
 // OnSemi (OS) Series
 extern ISP_SNS_OBJ_S stSnsOs02d10_Obj;			// OS02D10 sensor object
 extern ISP_SNS_OBJ_S stSnsOs02d10_Slave_Obj;	// OS02D10 slave mode sensor object

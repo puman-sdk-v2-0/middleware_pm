@@ -112,7 +112,18 @@ static void getSensorInfo(CVI_U8 sID)
 		sensorInfo[sID].bWDRMode = false;
 	}
 
-	CVI_U8 fps = stPubAttr.f32FrameRate;
+	/*
+	 * AE 测试默认目标 25fps。若 sensor 最大帧率(stSnsDft.f32Fps,由前面
+	 * cmos_get_ae_default 填入)低于 25,用 sensor 真实最大值——下面的
+	 * cmos_fps_set 会把 sensor 实际设到这个 fps(改 VMAX)。line time 用同一
+	 * fps 算,保持自洽:cmos_fps_set 会同步更新 FullLinesStd,而 line time
+	 * = HTS/pixel_clk 与 VTS 无关,恒定。
+	 * 注:不能用 stPubAttr.f32FrameRate 兜底——它按 sensor 设(sample_common_isp.c
+	 * 给 SC535HGS 设的是 60),不是默认 25。
+	 */
+	CVI_U8 fps = 25;
+	if (stSnsDft[sID].f32Fps > 0 && stSnsDft[sID].f32Fps < 25)
+		fps = (CVI_U8)stSnsDft[sID].f32Fps;
 
 	CVI_U16 manual = 1;
 	CVI_U32 ratio[3] = { 256, 64, 64 }; //max 256x
@@ -385,6 +396,11 @@ static void AE_SetFpsTest(CVI_U8 sID, CVI_U8 fps)
 
 	CVI_ISP_SetPubAttr(sID, &stPubAttr);
 
+	/* PubAttr 只存 ISP ctx,不驱动 sensor。直接调 cmos_fps_set
+	 * 填 VMAX 寄存器 + 更新 stSnsDft.f32Fps,下一帧 SOF 写进 sensor。 */
+	if (stExpFuncs[sID].pfn_cmos_fps_set)
+		stExpFuncs[sID].pfn_cmos_fps_set(sID, fps, &stSnsDft[sID]);
+
 	DELAY_500MS();
 
 	getSensorInfo(sID);
@@ -476,6 +492,12 @@ static void AE_GainLinearTest(CVI_U8 sID, CVI_S32 expTime, CVI_U32 StartISONum, 
 	expAttr.stManual.enDGainOpType = OP_TYPE_MANUAL;
 	expAttr.stManual.enISPDGainOpType = OP_TYPE_MANUAL;
 	expAttr.stManual.u32ExpTime = expTime;
+
+	/* PQ bin caps AE stDGainRange.u32Max at 10x (10240 -> reg200), so libae's
+	 * AE_LimitManualDGain clamps every manual DGain to reg200 and DG>200 never
+	 * reaches the sensor. Open the range to the sensor's real max so the full
+	 * DGain linearity (up to reg235) can be verified. Test-only override. */
+	expAttr.stAuto.stDGainRange.u32Max = stSnsDft[sID].u32MaxDgain;
 
 	if (EndISONum < StartISONum)
 		EndISONum = StartISONum;

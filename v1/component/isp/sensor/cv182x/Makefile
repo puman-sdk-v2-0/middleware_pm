@@ -68,6 +68,9 @@ nuc_nc021:
 gpixel_gmax2424:
 	$(call MAKE_SENSOR, ${@})
 
+sms_sc535hgs:
+	$(call MAKE_SENSOR, ${@})
+
 onsemi_ar2020:
 	$(call MAKE_SENSOR, ${@})
 
