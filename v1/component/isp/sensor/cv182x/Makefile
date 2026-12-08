@@ -71,6 +71,9 @@ gpixel_gmax2424:
 sms_sc535hgs:
 	$(call MAKE_SENSOR, ${@})
 
+sms_sc285:
+	$(call MAKE_SENSOR, ${@})
+
 onsemi_ar2020:
 	$(call MAKE_SENSOR, ${@})
 
