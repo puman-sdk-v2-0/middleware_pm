@@ -138,6 +138,9 @@ sms_sc301iot:
 sms_sc233hgs:
 	$(call MAKE_SENSOR, ${@})
 
+sms_sc235hai:
+	$(call MAKE_SENSOR, ${@})
+
 sms_sc401ai:
 	$(call MAKE_SENSOR, ${@})
 

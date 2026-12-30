@@ -200,6 +200,7 @@ extern ISP_SNS_OBJ_S stSnsSC035GS_1L_Obj;		// SC035GS 1-lane mode sensor object
 extern ISP_SNS_OBJ_S stSnsSC035HGS_Obj;			// SC035HGS sensor object
 extern ISP_SNS_OBJ_S stSnsSC200AI_Obj;			// SC200AI sensor object
 extern ISP_SNS_OBJ_S stSnsSC233HGS_Obj;			// SC233HGS sensor object
+extern ISP_SNS_OBJ_S stSnsSC235HAI_Obj;			// SC235HAI sensor object
 extern ISP_SNS_OBJ_S stSnsSC301IOT_Obj;			// SC301IOT sensor object
 extern ISP_SNS_OBJ_S stSnsSC401AI_Obj;			// SC401AI sensor object
 extern ISP_SNS_OBJ_S stSnsSC438AI_Obj;			// SC438AI sensor object

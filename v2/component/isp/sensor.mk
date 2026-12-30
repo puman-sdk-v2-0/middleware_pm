@@ -69,6 +69,7 @@ sensor-$(CONFIG_SENSOR_NUC_NC021)            += nuc_nc021
 sensor-$(CONFIG_SENSOR_ONSEMI_AR2020)        += onsemi_ar2020
 sensor-$(CONFIG_SENSOR_GPIXEL_GMAX2424)        += gpixel_gmax2424
 sensor-$(CONFIG_SENSOR_SMS_SC285)              += sms_sc285
+sensor-$(CONFIG_SENSOR_SMS_SC235HAI)           += sms_sc235hai
 sensor-$(CONFIG_SENSOR_SMS_SC535HGS)           += sms_sc535hgs
 sensor-$(CONFIG_SENSOR_OV_OS04A10)           += ov_os04a10
 sensor-$(CONFIG_SENSOR_OV_OS04C10)           += ov_os04c10
