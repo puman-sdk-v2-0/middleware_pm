@@ -4,7 +4,7 @@ ifeq ($(PARAM_FILE), )
 PARAM_FILE=../../../../../$(shell echo $(MW_VER))/Makefile.param
 include $(PARAM_FILE)
 endif
-include ../../sensor.mk
+include ../../../../../$(shell echo $(MW_VER))/component/isp/sensor.mk
 
 SRCS = $(shell find $(sensor-y) -name '*.c')
 OBJS = $(SRCS:.c=.o)
